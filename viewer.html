@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive">
+<style>html:not(.access){visibility:hidden}</style>
+<script>
+function verifyAccess(){
+  const allowed=sessionStorage.getItem('satelius-project-progress-access')==='granted'
+  document.documentElement.classList.toggle('access',allowed)
+  if(!allowed)location.replace('/pages/project-progress/?redirect=colive-viewer'+location.hash)
+}
+verifyAccess()
+addEventListener('pageshow',verifyAccess)
+addEventListener('pagehide',()=>document.documentElement.classList.remove('access'))
+</script><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CoLive · 单袖实验台</title><link rel="stylesheet" href="./humanoid.css"><link rel="stylesheet" href="./style.css"><link rel="icon" href="./mark.svg"></head>
+<body>
+<header><img width="32" src="./mark.svg" alt=""><strong>CoLive</strong><span class="title">单袖实验台</span>
+<nav><button id="inspect" class="active">轨迹回放</button><button id="arch">系统与接口</button><a href="selection.html" id="pickAssets">资产选型</a><a id="reportLink" href="./">简报</a></nav>
+<span id="net">存档回放</span></header>
+<main>
+<aside><div class="heading">回放库 <b id="total"></b></div>
+<input id="query" placeholder="查找种子或回合编号" type="search" aria-label="搜索回合">
+<div class="filters"><select id="batch" aria-label="批次"><option value="">全部批次</option><option value="side">G1 侧面提衣</option><option value="front">G1 正面套袖</option><option value="g1">G1 全部</option><option value="isaac">Isaac · 柔性</option><option value="panda">Panda · 全部</option><option value="main">主实验 · 2 ms</option><option value="finer">复测 · 1 ms</option><option value="live">实时采集</option></select><select id="case" aria-label="情景"></select>
+<select id="policy" aria-label="策略"></select><select id="flag" aria-label="结果"><option value="">全部结果</option><option value="yes">通过</option><option value="no">未通过</option><option value="invalid">物理异常</option><option value="touch">有刚性接触</option><option value="left">碰到左手</option><option value="false">放手误报 · v0</option><option value="declared">机器人误报</option></select></div>
+<div class="listhead"><span id="n"></span><button id="clear">重置筛选</button></div>
+<div id="library"></div>
+</aside>
+<section id="work">
+<div class="bar"><div><h2 id="episode">正在加载</h2><div id="sub"></div></div><div class="actions"><button id="policySwitch" hidden></button><button id="pairSwitch" hidden></button></div></div>
+<div id="notice" role="status" hidden></div>
+<div id="stage">
+<div class="center">
+<section id="gvision" hidden>
+<div class="gTop">
+ <div id="gLayouts"><button data-gview="wide" aria-pressed="true">三维回放</button><button data-gview="both">同步看相机</button><button data-gview="camera">RGB-D</button></div>
+ <span id="gStage"></span>
+</div>
+<div id="gArea">
+ <div id="gCanvas">
+  <div id="gLoading">正在载入衣料与关节</div>
+  <div class="gPin" id="gPinL" hidden><i></i><span></span></div>
+  <div class="gPin" id="gPinR" hidden><i></i><span></span></div>
+  <div id="gViews">
+   <button data-gfocus="wide" aria-pressed="true">全景</button><button data-gfocus="top">俯视</button>
+   <button data-gfocus="hands">抓点</button><button data-gfocus="cuff">袖口</button>
+   <button id="gTags" aria-pressed="true">标注</button><button id="gGhost" aria-pressed="false">透视布料</button>
+  </div>
+ </div>
+ <div id="gCameras">
+  <figure><img id="gRGB" alt="G1 头部相机"><figcaption>G1 头部相机　384 × 252</figcaption></figure>
+  <figure><img id="gDepth" alt="深度图"><figcaption>0.12 m <i></i> 1.40 m</figcaption></figure>
+ </div>
+</div>
+<div class="gBottom"><span id="gClock"></span><span id="gStatus"></span></div>
+</section>
+<section id="vision" hidden>
+<div class="visionTop">
+ <div id="viewSwitch"><button data-layout="overview">总览</button><button data-layout="scene">三维</button><button data-layout="cameras">RGB-D</button></div>
+ <span id="cameraTime"></span>
+</div>
+<div id="views">
+ <div id="space3d">
+  <div id="physical"><span id="loading3d">正在载入模型</span></div>
+  <div class="viewtools"><button id="closeup">袖口特写</button><button id="ghost" aria-pressed="false">半透明</button><button id="rewindView">重置视角</button></div>
+ </div>
+ <div class="pair">
+  <figure><img id="rgb" alt="RGB"><figcaption>RGB　·　256 × 168</figcaption></figure>
+  <figure><img id="depth" alt="深度"><figcaption>深度　0.5 m <i></i> 2.5 m</figcaption></figure>
+ </div>
+ <div id="liveFeed"><div id="waiting">正在等待远端相机</div><img hidden id="livePhoto" alt="实时图像预览"></div>
+</div>
+<div id="camFoot"></div></section>
+<div id="space">
+<div class="sceneHead"><span>物理场景</span><span id="sceneLabel">刚性袖口环</span><button id="resetcam">重置视角</button></div>
+<div id="viewport"></div>
+<div id="legend"><span class="wrist">右臂</span><span class="ring">袖口环</span><span class="left">左手</span><span class="cmd">控制目标</span></div>
+<div id="tips">拖动旋转 · 滚轮缩放</div>
+</div>
+<div class="transport">
+<div class="row"><button id="play" class="primary" title="播放或暂停 · 空格">▶</button><button id="prev" title="上一帧">◀</button><button id="next" title="下一帧">▶</button><output id="time"></output><select id="rate" aria-label="播放速度"><option>0.1×</option><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option></select><small id="frame"></small></div>
+<input id="seek" type="range" min="0" step="1" aria-label="回放帧">
+<div class="row scope"><b>袖口接触力</b><span class="wrist">右臂</span><span class="left">左手</span><span id="peak"></span></div>
+<canvas id="chart" height="108"></canvas>
+<div class="row bookmarks" id="marks"></div>
+</div>
+</div>
+<div id="modules"></div>
+</div>
+<div hidden id="diagram"></div>
+</section></main>
+<script type="module" src="./app.js"></script></body></html>

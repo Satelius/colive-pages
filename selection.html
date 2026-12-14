@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive">
+<style>html:not(.access){visibility:hidden}</style>
+<script>
+function verifyAccess(){
+  const allowed=sessionStorage.getItem('satelius-project-progress-access')==='granted'
+  document.documentElement.classList.toggle('access',allowed)
+  if(!allowed)location.replace('/pages/project-progress/?redirect='+(location.search==='?plan=g1'?'colive-plan':'colive-assets')+location.hash)
+}
+verifyAccess()
+addEventListener('pageshow',verifyAccess)
+addEventListener('pagehide',()=>document.documentElement.classList.remove('access'))
+</script><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="mark.svg"><title>人体与资产选型 · CoLive</title>
+<link rel="stylesheet" href="selection.css">
+</head><body>
+<header><div class="frame">
+<a id="home" href="./viewer.html" title="返回单袖实验台"><svg width="32" height="32" viewBox="0 0 40 40" fill="none" stroke-width="5"><ellipse cx="15" cy="20" rx="9" ry="15" stroke="#16b6a5" transform="rotate(24,15,20)"/><ellipse cx="25" cy="20" rx="9" ry="15" stroke="#efa16d" transform="rotate(24,25,20)"/></svg>CoLive</a>
+<span class="crumb">/</span><strong>人体与资产选型</strong><a id="back" href="./viewer.html">返回实验台</a>
+<button id="jump">我的方案 <span id="count">0 / 3</span></button>
+</div></header>
+<main class="frame">
+<section id="workspace">
+<div class="line">
+<nav id="tabs" aria-label="对比类别">
+<button data-tab="human">人体模型</button><button data-tab="cloth">衣物与支撑</button><button data-tab="robot">机器人</button>
+</nav>
+<button id="catalog">全部候选</button>
+</div>
+<div id="question"><h1></h1><p></p></div>
+<div class="board">
+<div id="names" class="split"></div>
+<div id="stage">
+<div id="viewport" tabindex="0" aria-label="三维对照，拖动或方向键旋转，滚轮或加减号缩放"></div>
+<div id="annotations" class="split"></div>
+<div id="notice" role="status">正在读取本地模型…</div>
+</div>
+<div class="tools"><div id="modes"></div><div id="camera"><button id="minus" title="缩小" aria-label="缩小">−</button><button id="plus" title="放大" aria-label="放大">＋</button><button id="reset">重置视角</button></div></div>
+<div id="experiment">
+<div id="posture"><span>手部姿态</span><button data-pose="split">张开</button><button data-pose="closed">收拢</button></div>
+<div id="clock"><button id="play">播放</button><output id="time">3.460 s</output><input type="range" id="seek" aria-label="同帧比较袖片" min="0" max="199" value="173"><button id="report">跳到报完</button></div>
+</div>
+<div id="sizing" class="split" hidden></div><div id="legend"></div>
+<div id="picks" class="split"></div>
+</div>
+<section id="sectionView" hidden>
+<div><h2>前襟能完全打开吗？</h2>
+<p id="sectionResult"></p>
+<label>衣身切面高度　<output id="height"></output><input id="level" type="range" min="0" max="6" value="4" step="1"></label>
+<small>沿原始网格的竖直轴，每隔 5 cm 取一层。图中仅保留衣身，排除双袖。</small></div>
+<svg viewBox="-240 -180 480 430" aria-label="衣身网格的水平截面" id="outline"></svg>
+</section>
+<div id="facts"></div>
+<div id="evidence"></div>
+</section>
+<aside id="plan">
+<div class="line"><h2>我的方案</h2><button id="baseline">载入当前配置</button></div>
+<a id="g1Plan" href="?plan=g1#cloth">查看 G1 带手版与整衣方案 ↗</a>
+<label for="goal">这次想验证什么</label>
+<select id="goal"><option value="finger">手指会不会被袖口卡住</option><option value="wrap">手放下了，袖子是否真的套住</option><option value="size">体型变化对穿入的影响</option><option value="dual">双手能否主动撑开整衣</option><option value="force">人遇到阻力后会怎么动</option></select>
+<div id="advice"></div>
+<div id="basket"></div>
+<label for="behavior">人体怎么响应</label>
+<select id="behavior"><option value="script">脚本抬手、暂停和放手</option><option value="passive">手臂随外力退让 · 待开发</option><option value="learn">学习型人类策略 · 待接入</option></select>
+<div id="check" aria-live="polite"></div>
+<label for="memo">选型理由</label>
+<textarea id="memo" rows="2" maxlength="1800" placeholder="记录取舍，或写下还想验证的问题"></textarea>
+<div class="exports"><button id="export">导出方案</button><button id="import">导入</button><input type="file" id="file" accept=".json" hidden></div>
+<p id="storage" role="status"></p>
+</aside>
+</main>
+<dialog id="all"><div class="line"><h2>全部候选</h2><button id="close">关闭</button></div><p>点名称放到右侧对比。选择方案前，可以先查看每项的限制。</p><div id="choices"></div></dialog>
+<dialog id="save"><div class="line"><h2>导出选型记录</h2><button id="done">关闭</button></div><p>导出当前选择、依据和待验证项。不会修改远端实验。</p><pre id="summary"></pre><div class="exports"><button id="md">下载 Markdown</button><button id="json">下载 JSON</button></div></dialog>
+<script src="atlas.js"></script>
+<script type="module" src="selection.js"></script>
+</body></html>
